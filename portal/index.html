@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Provincial CTF Submission Portal - Created by Zoly</title>
+    <style>
+        body { background: #0d1117; color: #c9d1d9; font-family: monospace; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: #161b22; padding: 30px; border-radius: 8px; border: 1px solid #30363d; }
+        h1 { color: #58a6ff; text-align: center; margin-bottom: 5px; }
+        .author { text-align: center; color: #8b949e; margin-bottom: 25px; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #8b949e; }
+        select, input[type="text"], button { width: 100%; padding: 12px; background: #0d1117; border: 1px solid #30363d; color: #c9d1d9; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        button { background: #238636; color: #fff; font-weight: bold; cursor: pointer; margin-top: 10px; border: none; }
+        button:hover { background: #2ea043; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 6px; text-align: center; font-weight: bold; display: none; }
+        .success { background: #1f883d33; color: #3fb950; border: 1px solid #3fb950; }
+        .error { background: #da363333; color: #f85149; border: 1px solid #f85149; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Provincial CTF Scoreboard</h1>
+        <div class="author">Created by Zoly</div>
+        <div class="form-group">
+            <label for="track">Select Track & Level:</label>
+            <select id="track">
+                <optgroup label="Web">
+                    <option value="web_1">Web - Level 01</option>
+                    <option value="web_2">Web - Level 02</option>
+                    <option value="web_3">Web - Level 03</option>
+                    <option value="web_4">Web - Level 04</option>
+                    <option value="web_5">Web - Level 05</option>
+                </optgroup>
+                <optgroup label="Crypto">
+                    <option value="crypto_1">Crypto - Level 01</option>
+                    <option value="crypto_2">Crypto - Level 02</option>
+                    <option value="crypto_3">Crypto - Level 03</option>
+                    <option value="crypto_4">Crypto - Level 04</option>
+                    <option value="crypto_5">Crypto - Level 05</option>
+                </optgroup>
+                <optgroup label="Forensic">
+                    <option value="forensic_1">Forensic - Level 01</option>
+                    <option value="forensic_2">Forensic - Level 02</option>
+                    <option value="forensic_3">Forensic - Level 03</option>
+                    <option value="forensic_4">Forensic - Level 04</option>
+                    <option value="forensic_5">Forensic - Level 05</option>
+                </optgroup>
+                <optgroup label="Reverse">
+                    <option value="reverse_1">Reverse - Level 01</option>
+                    <option value="reverse_2">Reverse - Level 02</option>
+                    <option value="reverse_3">Reverse - Level 03</option>
+                    <option value="reverse_4">Reverse - Level 04</option>
+                    <option value="reverse_5">Reverse - Level 05</option>
+                </optgroup>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="flagInput">Enter Flag:</label>
+            <input type="text" id="flagInput" placeholder="FLAG{...}">
+        </div>
+        <button onclick="submitFlag()">Submit Flag</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const flagHashes = {
+        "web_1": "ee6a22aa4ab305f5673d05ee54ead7f6561ff9f806080130d42e9f18655572ff",
+        "web_2": "3f81b62c5912094e4c8d82233456d2b05bb77ced8de457195c8c5b8993500a66",
+        "web_3": "8f88b5e65d47c1aa5f5d08aed7edd668cf1c97208e1898f809c4061c8c24e42c",
+        "web_4": "58e99e3d1889c1233e30d7b500ea92be6cafb67b841a9250a74316cb57dc2557",
+        "web_5": "b368d8e2f21dab265791dd02458662860bc6cb50602aba5763e7095cda33dbff",
+        "crypto_1": "b165d566db2064822c553f32c4f6e11442096aa8de2c2b8401c677be1c9bacb2",
+        "crypto_2": "bcb062b01c86cc2205d313ca2f4d4630b4bb3596a15ebb35102fbbea53aa6047",
+        "crypto_3": "a6cbacad260fd870a9afd71392951c469679fcec6bd225ca7be1d74ce75e4a95",
+        "crypto_4": "0bed5087f60230df9d33dc33e0cf923db43d4b6a7d2c1d010ccd3aaaf1f20516",
+        "crypto_5": "64d9582d09fca7d2b1bb99d52e8083d66700ae5b6fbb9dc712175211128c3b8a",
+        "forensic_1": "095d1df8b84b957c0e71a3018cfcc8ee7bbbaf5df0a55ef40804f6591449f62a",
+        "forensic_2": "780a18ec89b19909fbc6c24dd6413af989fb4993c1e8d3bba564e88a59e8047e",
+        "forensic_3": "f1b6d4bc7d352b3846d7e19e95041ae27c3e67d6106ccddcae3b1f443a02b50d",
+        "forensic_4": "44e49e6f5fc02da9372177ebfaabafae9158ce09e2374e23a2ae196c57510591",
+        "forensic_5": "bbfc1329828730ff167497e54358f2fccde22c08802e39a1162dfd1cf6870721",
+        "reverse_1": "d8881f3ec9f018ea353c8aa4e443698eb2a339268ba6d57d23e71cea35d57620",
+        "reverse_2": "f2270fa21a586e286f7d50e36b0dc6324686140febc7df7ef6ea7bee8d91ccdb",
+        "reverse_3": "c9375deaaeaeb599d9ba2faf8a67e176f159d4f5c14b86a1e0da004c1b956a3f",
+        "reverse_4": "841af73e0d2f6d25588cd81aada0812e727b3a27c9f4eb8dfc24c5146cad717f",
+        "reverse_5": "534da92edb59ff0101b8029ecdd30932b8f6601f526c998b23d652667b393bbf"
+};
+
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function submitFlag() {
+            const key = document.getElementById('track').value;
+            const flag = document.getElementById('flagInput').value.trim();
+            const resultDiv = document.getElementById('result');
+
+            if (!flag) {
+                resultDiv.className = "error";
+                resultDiv.innerText = "FALSE: Please enter a flag.";
+                resultDiv.style.display = "block";
+                return;
+            }
+
+            const hashedInput = await sha256(flag);
+            const expectedHash = flagHashes[key];
+
+            resultDiv.style.display = "block";
+            if (expectedHash && hashedInput === expectedHash) {
+                resultDiv.className = "success";
+                resultDiv.innerText = "TRUE: Correct flag!";
+            } else {
+                resultDiv.className = "error";
+                resultDiv.innerText = "FALSE: Incorrect flag.";
+            }
+        }
+    </script>
+</body>
+</html>
