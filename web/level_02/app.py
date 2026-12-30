@@ -1,37 +1,19 @@
-import hmac, hashlib, json, base64
+import json
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
-SECRET = b"weak_static_secret"
+OBFUSCATED = "urtHDVQllRRRWWVN"
 
-def verify_jwt(token):
-    try:
-        parts = token.split('.')
-        if len(parts) != 3: return False, None
-        header, payload, sig = parts
-        sig_check = base64.urlsafe_b64encode(hmac.new(SECRET, (header + "." + payload).encode(), hashlib.sha256).digest()).rstrip(b'=').decode()
-        if sig_check != sig: return False, None
-        return True, json.loads(base64.urlsafe_b64decode(payload + "==").decode())
-    except:
-        return False, None
+def deobfuscate(s):
+    return "".join([chr(ord(c) ^ 0x33) for c in s])
 
-class JWTHandler(BaseHTTPRequestHandler):
+class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path.startswith('/admin/dashboard'):
-            auth = self.headers.get('Authorization', '')
-            if auth.startswith('Bearer '):
-                valid, claims = verify_jwt(auth.split(' ')[1])
-                if valid and claims.get('admin') is True:
-                    self.send_response(200)
-                    self.end_headers()
-                    self.wfile.write(f"Access Granted. Flag: FLAG{web_02_71c02865937f}".encode())
-                    return
-            self.send_response(403)
-            self.end_headers()
-            self.wfile.write(b"Forbidden: Admin rights required.")
-        else:
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(b"JWT Gateway Active. Authenticate at /admin/dashboard")
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        uid = int(self.path.split('/')[-1]) if self.path.startswith('/api/v1/record/') else 0
+        d = {'record_id': uid, 'data': deobfuscate(OBFUSCATED)} if uid == 42 else {'error': 'unauthorized'}
+        self.wfile.write(json.dumps(d).encode())
 
 if __name__ == '__main__':
-    HTTPServer(('0.0.0.0', 8082), JWTHandler).serve_forever()
+    HTTPServer(('0.0.0.0', 8082), H).serve_forever()

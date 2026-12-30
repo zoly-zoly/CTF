@@ -1,0 +1,5 @@
+{
+  "service": "internal_gateway",
+  "debug": false,
+  "secret_hex": "464c41477b7765625f30355f3965393365623138636363627d"
+}
