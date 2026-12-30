@@ -68,8 +68,8 @@ Competitors should ensure their local analysis environment is equipped with the 
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/your-username/provincial-ctf.git
-cd provincial-ctf/Project/provincial_ctf
+git clone https://github.com/zoly-zoly/CTF.git
+cd CTF
 ```
 
 ### 2. Launch the Submission Portal
